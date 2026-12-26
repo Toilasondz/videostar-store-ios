@@ -1,0 +1,46 @@
+name: VideoStarCode
+options:
+  bundleIdPrefix: com.hson
+  deploymentTarget:
+    iOS: "14.0"
+
+targets:
+  VideoStarCode:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+      - Assets.xcassets
+      - path: Resources/bg_loop.mp4
+        buildPhase: resources
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: VideoStar Code
+        CFBundleShortVersionString: "2.0"
+        CFBundleVersion: "4"
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        UIRequiresFullScreen: false
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        NSPhotoLibraryUsageDescription: "Chọn ảnh QR, video code và video mẫu từ thư viện để tải lên kho."
+        NSPhotoLibraryAddUsageDescription: "Lưu ảnh và video code vào thư viện ảnh trên máy."
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hson.videostarcode
+        PRODUCT_NAME: VideoStarCode
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        IPHONEOS_DEPLOYMENT_TARGET: "14.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ENABLE_BITCODE: NO
+        SWIFT_VERSION: "5.0"

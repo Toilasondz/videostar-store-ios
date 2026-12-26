@@ -1,0 +1,62 @@
+name: Build VideoStar Code IPA
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: |
+          which xcodegen || brew install xcodegen
+
+      - name: Generate Xcode Project
+        run: xcodegen generate
+
+      - name: Build Unsigned Release App
+        run: |
+          xcodebuild \
+            -project VideoStarCode.xcodeproj \
+            -scheme VideoStarCode \
+            -configuration Release \
+            -sdk iphoneos \
+            IPHONEOS_DEPLOYMENT_TARGET=14.0 \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            -derivedDataPath build \
+            build
+
+      - name: Ad-hoc Sign and Package IPA
+        run: |
+          rm -rf Payload VideoStarCode.ipa
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/VideoStarCode.app Payload/
+          codesign --force --deep --sign - Payload/VideoStarCode.app
+          zip -qry VideoStarCode.ipa Payload
+          ls -lh VideoStarCode.ipa
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VideoStarCode-IPA
+          path: VideoStarCode.ipa
+
+      - name: Publish GitHub Release with IPA
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v2.0.${{ github.run_number }}"
+          gh release create "$TAG" VideoStarCode.ipa \
+            --title "VideoStar Code $TAG (hson x pon)" \
+            --notes "Bản cài đặt iOS (.ipa) tự động build từ GitHub Actions. Tương thích TrollStore, ESign, Sideloadly, Scarlet, AltStore, SideStore."
